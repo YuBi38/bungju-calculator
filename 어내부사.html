@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>벙주 계산기</title>
+  <style>
+    body{font-family:system-ui,-apple-system,"맑은 고딕",sans-serif;max-width:520px;margin:22px auto;padding:0 14px}
+    .card{border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    h2{margin:0 0 12px}
+    label{display:block;font-size:14px;margin:10px 0 6px}
+    input{width:100%;padding:12px;border:1px solid #d1d5db;border-radius:12px;font-size:16px}
+    button{width:100%;padding:12px;border:0;border-radius:12px;margin-top:14px;background:#16a34a;color:#fff;font-size:16px;cursor:pointer}
+    .msg{margin-top:14px;padding:12px;border-radius:12px;line-height:1.7;white-space:pre-line}
+    .error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+    .result{background:#f8fafc;border:1px solid #e5e7eb}
+    .hint{color:#6b7280;font-size:12px;margin-top:10px}
+    .row{display:flex;gap:10px}
+    .row>*{flex:1}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🍻 벙주 계산기</h2>
+
+    <label>차수 (예: 1차)</label>
+    <input id="round" placeholder="예: 1차" />
+
+    <label>총 금액 (원)</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="예: 74000" />
+
+    <label>총 인원 (벙주 포함)</label>
+    <input id="people" type="number" inputmode="numeric" placeholder="예: 4" />
+
+    <div class="row">
+      <button onclick="calc()">계산하기</button>
+      <button onclick="resetAll()" style="background:#6b7280">초기화</button>
+    </div>
+
+    <div id="out" class="msg result" style="display:none"></div>
+
+    <div class="hint">* 6~9명: 벙주 5,000원 / 10명 이상: 10,000원</div>
+  </div>
+
+<script>
+function won(n){ return Number(n).toLocaleString("ko-KR"); }
+
+function calc(){
+  const round = document.getElementById("round").value.trim();
+  const amount = parseInt(document.getElementById("amount").value, 10);
+  const people = parseInt(document.getElementById("people").value, 10);
+  const out = document.getElementById("out");
+
+  const err = (msg) => {
+    out.style.display = "block";
+    out.className = "msg error";
+    out.textContent = "❌ " + msg;
+  };
+
+  if(!round) return err("차수를 입력하세요.");
+  if(!Number.isFinite(amount) || amount < 0) return err("총 금액을 올바르게 입력하세요.");
+  if(!Number.isFinite(people) || people < 2) return err("총 인원은 2명 이상이어야 합니다.");
+
+  let discount = 0;
+  if(people >= 10) discount = 10000;
+  else if(people >= 6) discount = 5000;
+
+  // Tkinter 로직 그대로 + 반올림
+  const host = Math.round((amount / people) - discount);
+  const each = Math.round((amount - host) / (people - 1));
+
+  out.style.display = "block";
+  out.className = "msg result";
+  out.textContent =
+`📍 ${round} 계산 결과
+총 인원 : ${people}명 (벙주 포함)
+총 금액 : ${won(amount)}원
+벙주 혜택 : ${won(discount)}원
+벙주 금액 : ${won(host)}원
+나머지 1인당 : ${won(each)}원`;
+}
+
+function resetAll(){
+  document.getElementById("round").value = "";
+  document.getElementById("amount").value = "";
+  document.getElementById("people").value = "";
+  const out = document.getElementById("out");
+  out.style.display = "none";
+  out.textContent = "";
+}
+</script>
+</body>
+</html>
